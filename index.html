@@ -276,6 +276,16 @@
       color: var(--muted);
       font-size: 13px;
     }
+    .highlight-tip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid #b9d7ff;
+      background: #eef6ff;
+      color: #11406f;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
 
     .wallet {
       border: 1px solid #b9cff6;
@@ -419,7 +429,7 @@
   <div class="embed-shell">
     <div class="header">
       <div class="brand"><span class="brand-dot"></span>Obita Conversion</div>
-      <div class="pill" id="stepPill">步骤 1/4</div>
+      <div class="pill" id="stepPill">步骤 1/3</div>
     </div>
 
     <div class="content">
@@ -428,7 +438,6 @@
           <div class="trade-row">
             <div class="trade-head">
               <p class="label" style="margin:0;">From</p>
-              <button class="btn btn-topup" id="btnTopup">充值</button>
             </div>
             <div class="trade-main">
               <input id="usdcAmount" class="amount" type="number" min="0" step="0.01" value="1000" />
@@ -467,14 +476,13 @@
           </div>
         </div>
 
-        <p class="inline-hint">默认兑换方向为稳定币兑换法币，汇率锁定期内提交订单可按当前价格结算。</p>
-
         <div class="actions">
           <button class="btn btn-primary" id="btnToConfirm">确认兑换</button>
         </div>
       </section>
 
       <section class="step" id="step-topup">
+        <div class="label" style="margin-bottom:8px;">Step 1: 稳定币充值</div>
         <div class="wallet">
           <p class="label">稳定币钱包充值</p>
           <div class="wallet-top">
@@ -511,17 +519,12 @@
           </div>
           <div class="copy-row"><span class="copy-tip" id="copyTip">点击复制地址</span></div>
           <p class="inline-hint" id="topupHint">请按当前页面显示的币种与网络充值，错误网络或错误币种将导致资产损失。</p>
+          <div class="highlight-tip">兑换将等待稳定币到账后自动执行，请确保稳定币充值地址准确。</div>
         </div>
 
-        <div class="actions" style="justify-content: space-between;">
-          <button class="btn btn-secondary" id="btnBackFromTopup">返回兑换</button>
-          <button class="btn btn-primary" id="btnTopupDone">我已充值</button>
-        </div>
-      </section>
-
-      <section class="step" id="step-confirm">
-        <div class="card">
-          <p class="label">兑换订单确认</p>
+        <div class="label" style="margin:14px 0 8px;">Step 2: 兑换订单确认</div>
+        <div class="card" style="margin-bottom: 12px;">
+          <p class="label">订单详情</p>
           <div class="confirm-row">
             <div class="confirm-key">From</div>
             <div class="confirm-value" id="confirmFrom"></div>
@@ -543,10 +546,9 @@
             <div class="confirm-value" id="confirmTimer">剩余 04:59</div>
           </div>
         </div>
-        <p class="inline-hint">提交后系统将按锁定汇率生成兑换订单。</p>
 
         <div class="actions" style="justify-content: space-between;">
-          <button class="btn btn-secondary" id="btnBackToConvert">返回修改</button>
+          <button class="btn btn-secondary" id="btnBackFromTopup">返回兑换</button>
           <button class="btn btn-primary" id="btnSubmit">提交订单</button>
         </div>
       </section>
@@ -625,13 +627,12 @@
     const steps = [
       document.getElementById("step-convert"),
       document.getElementById("step-topup"),
-      document.getElementById("step-confirm"),
       document.getElementById("step-success")
     ];
 
     function showStep(index) {
       steps.forEach((node, i) => node.classList.toggle("active", i === index));
-      refs.stepPill.textContent = `步骤 ${index + 1}/4`;
+      refs.stepPill.textContent = `步骤 ${index + 1}/${steps.length}`;
     }
 
     function formatNumber(value) {
@@ -696,20 +697,16 @@
       return `CV-${date}-${rnd}`;
     }
 
-    document.getElementById("btnTopup").addEventListener("click", () => showStep(1));
     document.getElementById("btnBackFromTopup").addEventListener("click", () => showStep(0));
-    document.getElementById("btnTopupDone").addEventListener("click", () => showStep(0));
 
     document.getElementById("btnToConfirm").addEventListener("click", () => {
       recalc();
-      showStep(2);
+      showStep(1);
     });
-
-    document.getElementById("btnBackToConvert").addEventListener("click", () => showStep(0));
 
     document.getElementById("btnSubmit").addEventListener("click", () => {
       refs.orderId.textContent = generateOrderId();
-      showStep(3);
+      showStep(2);
     });
 
     document.getElementById("btnRestart").addEventListener("click", () => {
