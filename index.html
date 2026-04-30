@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obita Conversion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --line: #dbe4ef;
+      --line-strong: #c6d2e3;
+      --text: #0d2238;
+      --muted: #5c6f82;
+      --accent: #0f2f4f;
+      --accent-2: #0070f3;
+      --accent-soft: #eff6ff;
+      --success: #0f9d58;
+      --danger: #d93025;
+      --radius: 18px;
+      --shadow: 0 20px 48px rgba(13, 34, 56, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(800px 420px at -12% -22%, rgba(0, 112, 243, 0.08), transparent),
+        radial-gradient(860px 460px at 112% -16%, rgba(15, 47, 79, 0.08), transparent),
+        var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .embed-shell {
+      width: 100%;
+      max-width: 613px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: rise .45s ease-out;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-family: "Manrope", "IBM Plex Sans", sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(0, 112, 243, 0.14);
+      background: linear-gradient(135deg, var(--accent-2), #36d5ff);
+    }
+
+    .pill {
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: #fff;
+    }
+
+    .content { padding: 22px; }
+
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .trade-panel {
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 10px 22px rgba(13, 34, 56, 0.06);
+    }
+    .trade-row {
+      padding: 14px;
+    }
+    .trade-row + .trade-row {
+      border-top: 1px solid var(--line);
+      background: #fbfdff;
+    }
+    .trade-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .trade-main {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .card {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #fff;
+      box-shadow: 0 1px 0 rgba(13, 34, 56, 0.03);
+    }
+
+    .label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .asset-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .asset-name { font-weight: 700; }
+    .asset-select {
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 7px 10px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-family: "Manrope", "IBM Plex Sans", sans-serif;
+      font-size: 14px;
+    }
+
+    .amount {
+      width: 100%;
+      margin-top: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      height: 46px;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      font-family: "Manrope", "IBM Plex Sans", sans-serif;
+    }
+
+    .amount:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.12);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .2s ease;
+      font-family: "Manrope", "IBM Plex Sans", sans-serif;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #143f68);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(15, 47, 79, 0.18);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--accent);
+      border-color: var(--line-strong);
+    }
+    .btn-topup {
+      background: linear-gradient(135deg, #0a66ff, #2696ff);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(10, 102, 255, 0.26);
+      min-width: 84px;
+    }
+    .btn-topup:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .btn-link {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent-2);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .meta {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-item {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #d8e7ff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--accent-soft);
+    }
+
+    .meta-title {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-value {
+      margin: 4px 0 0;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: "Manrope", "IBM Plex Sans", sans-serif;
+    }
+
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inline-hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .wallet {
+      border: 1px solid #b9cff6;
+      border-radius: 14px;
+      padding: 16px;
+      background: linear-gradient(180deg, #f7fbff, #f2f8ff);
+    }
+    .wallet-top {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .qr-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .qr-box img {
+      width: 100%;
+      max-width: 150px;
+      display: block;
+      margin: 0 auto;
+    }
+    .qr-box small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .wallet-code {
+      margin: 8px 0 0;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      word-break: break-all;
+    }
+    .copy-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      justify-content: flex-end;
+    }
+    .address-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .address-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-all;
+    }
+    .copy-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .copy-tip {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .confirm-row {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .confirm-row:last-child { border-bottom: 0; }
+
+    .confirm-key {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .confirm-value {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .ok {
+      text-align: center;
+      padding: 30px 10px 24px;
+    }
+
+    .ok-mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #e9f8ee;
+      color: var(--success);
+      font-size: 30px;
+      line-height: 54px;
+      margin: 0 auto 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(15, 157, 88, 0.2);
+    }
+
+    .danger { color: var(--danger); }
+
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+      .content { padding: 16px; }
+      .header { padding: 14px 16px; }
+      .confirm-row { grid-template-columns: 1fr; gap: 4px; }
+      .trade-main { grid-template-columns: 1fr; }
+      .amount { font-size: 17px; }
+      .asset-select { width: 100%; height: 42px; }
+      .wallet-top { grid-template-columns: 1fr; }
+      .qr-box img { max-width: 180px; }
+      .actions .btn { width: 100%; }
+      .copy-row { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="embed-shell">
+    <div class="header">
+      <div class="brand"><span class="brand-dot"></span>Obita Conversion</div>
+      <div class="pill" id="stepPill">步骤 1/4</div>
+    </div>
+
+    <div class="content">
+      <section class="step active" id="step-convert">
+        <div class="trade-panel">
+          <div class="trade-row">
+            <div class="trade-head">
+              <p class="label" style="margin:0;">From</p>
+              <button class="btn btn-topup" id="btnTopup">充值</button>
+            </div>
+            <div class="trade-main">
+              <input id="usdcAmount" class="amount" type="number" min="0" step="0.01" value="1000" />
+              <select class="asset-select" id="fromAsset">
+                <option value="USDC">USDC</option>
+                <option value="USDT">USDT</option>
+                <option value="DAI">DAI</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="trade-row">
+            <div class="trade-head">
+              <p class="label" style="margin:0;">To</p>
+            </div>
+            <div class="trade-main">
+              <input id="cnyAmount" class="amount" type="text" value="7,250.00" readonly />
+              <select class="asset-select" id="toAsset">
+                <option value="USD" selected>USD</option>
+                <option value="CNY">CNY</option>
+                <option value="HKD">HKD</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta">
+          <div class="meta-item">
+            <p class="meta-title">实时汇率</p>
+            <p class="meta-value" id="rate">1 USDC = 7.2500 CNY</p>
+          </div>
+          <div class="meta-item">
+            <p class="meta-title">锁价剩余时间</p>
+            <p class="meta-value" id="timer">04:59</p>
+          </div>
+        </div>
+
+        <p class="inline-hint">默认兑换方向为稳定币兑换法币，汇率锁定期内提交订单可按当前价格结算。</p>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btnToConfirm">确认兑换</button>
+        </div>
+      </section>
+
+      <section class="step" id="step-topup">
+        <div class="wallet">
+          <p class="label">稳定币钱包充值</p>
+          <div class="wallet-top">
+            <div class="qr-box">
+              <img id="qrImage" src="" alt="充值二维码">
+              <small>扫码充值</small>
+            </div>
+            <div>
+              <div class="confirm-row">
+                <div class="confirm-key">充值币种</div>
+                <div class="confirm-value" id="topupAsset">USDC</div>
+              </div>
+              <div class="confirm-row">
+                <div class="confirm-key">充值网络</div>
+                <div class="confirm-value">
+                  <select class="asset-select" id="topupNetworkSelect">
+                    <option value="Ethereum">Ethereum</option>
+                    <option value="TRON">TRON</option>
+                  </select>
+                </div>
+              </div>
+              <div class="confirm-row">
+                <div class="confirm-key">收款方</div>
+                <div class="confirm-value" id="topupReceiver">麦正物流@Obita</div>
+              </div>
+            </div>
+          </div>
+          <div class="confirm-row">
+            <div class="confirm-key">充值地址</div>
+            <div class="confirm-value address-line">
+              <span id="obitaAddress" class="address-text">0x8F3A2b5C4E8A2c1D58f6b4fA9c0aF7468D95B0d2</span>
+              <button class="copy-btn" id="copyAddressBtn" title="复制地址" aria-label="复制地址">⧉</button>
+            </div>
+          </div>
+          <div class="copy-row"><span class="copy-tip" id="copyTip">点击复制地址</span></div>
+          <p class="inline-hint" id="topupHint">请按当前页面显示的币种与网络充值，错误网络或错误币种将导致资产损失。</p>
+        </div>
+
+        <div class="actions" style="justify-content: space-between;">
+          <button class="btn btn-secondary" id="btnBackFromTopup">返回兑换</button>
+          <button class="btn btn-primary" id="btnTopupDone">我已充值</button>
+        </div>
+      </section>
+
+      <section class="step" id="step-confirm">
+        <div class="card">
+          <p class="label">兑换订单确认</p>
+          <div class="confirm-row">
+            <div class="confirm-key">From</div>
+            <div class="confirm-value" id="confirmFrom"></div>
+          </div>
+          <div class="confirm-row">
+            <div class="confirm-key">To</div>
+            <div class="confirm-value" id="confirmTo"></div>
+          </div>
+          <div class="confirm-row">
+            <div class="confirm-key">金额</div>
+            <div class="confirm-value" id="confirmAmount">1000.00 USDC → 7,250.00 CNY</div>
+          </div>
+          <div class="confirm-row">
+            <div class="confirm-key">汇率</div>
+            <div class="confirm-value" id="confirmRate">1 USDC = 7.2500 CNY</div>
+          </div>
+          <div class="confirm-row">
+            <div class="confirm-key">锁价</div>
+            <div class="confirm-value" id="confirmTimer">剩余 04:59</div>
+          </div>
+        </div>
+        <p class="inline-hint">提交后系统将按锁定汇率生成兑换订单。</p>
+
+        <div class="actions" style="justify-content: space-between;">
+          <button class="btn btn-secondary" id="btnBackToConvert">返回修改</button>
+          <button class="btn btn-primary" id="btnSubmit">提交订单</button>
+        </div>
+      </section>
+
+      <section class="step" id="step-success">
+        <div class="ok">
+          <div class="ok-mark">✓</div>
+          <h2 style="margin: 0 0 8px;">兑换订单提交成功</h2>
+          <p style="margin: 0; color: var(--muted);">订单号：<span id="orderId"></span></p>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <div class="confirm-row">
+            <div class="confirm-key">From</div>
+            <div class="confirm-value" id="successFrom"></div>
+          </div>
+          <div class="confirm-row">
+            <div class="confirm-key">To</div>
+            <div class="confirm-value" id="successTo"></div>
+          </div>
+          <div class="confirm-row">
+            <div class="confirm-key">预计到账</div>
+            <div class="confirm-value">T+0 ~ T+1（工作日）</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary" id="btnRestart">发起新兑换</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const rates = { USD: 1.0, CNY: 7.25, HKD: 7.8, EUR: 0.92 };
+    const merchantName = "麦正物流有限公司";
+    const merchantAlias = "麦正物流@Obita";
+    const bankName = "HSBC Hong Kong";
+    const bankAccountNo = "088238992001";
+    const networkConfigs = {
+      Ethereum: {
+        networkLabel: "Ethereum (ERC20)",
+        address: "0x8F3A2b5C4E8A2c1D58f6b4fA9c0aF7468D95B0d2",
+        hint: "仅支持 Ethereum (ERC20) 网络充值，到账通常需 12-30 个区块确认。"
+      },
+      TRON: {
+        networkLabel: "TRON (TRC20)",
+        address: "TJ8fN4cjA4xS2GW3sQv4m7K6gLq3dP1W8e",
+        hint: "仅支持 TRON (TRC20) 网络充值，到账通常需 1-3 分钟。"
+      }
+    };
+    let lockSeconds = 299;
+    let timerHandle = null;
+
+    const refs = {
+      usdc: document.getElementById("usdcAmount"),
+      cny: document.getElementById("cnyAmount"),
+      fromAsset: document.getElementById("fromAsset"),
+      toAsset: document.getElementById("toAsset"),
+      timer: document.getElementById("timer"),
+      stepPill: document.getElementById("stepPill"),
+      confirmAmount: document.getElementById("confirmAmount"),
+      confirmRate: document.getElementById("confirmRate"),
+      confirmTimer: document.getElementById("confirmTimer"),
+      confirmFrom: document.getElementById("confirmFrom"),
+      confirmTo: document.getElementById("confirmTo"),
+      successFrom: document.getElementById("successFrom"),
+      successTo: document.getElementById("successTo"),
+      topupAsset: document.getElementById("topupAsset"),
+      topupNetworkSelect: document.getElementById("topupNetworkSelect"),
+      topupReceiver: document.getElementById("topupReceiver"),
+      qrImage: document.getElementById("qrImage"),
+      copyTip: document.getElementById("copyTip"),
+      topupHint: document.getElementById("topupHint"),
+      orderId: document.getElementById("orderId")
+    };
+
+    const steps = [
+      document.getElementById("step-convert"),
+      document.getElementById("step-topup"),
+      document.getElementById("step-confirm"),
+      document.getElementById("step-success")
+    ];
+
+    function showStep(index) {
+      steps.forEach((node, i) => node.classList.toggle("active", i === index));
+      refs.stepPill.textContent = `步骤 ${index + 1}/4`;
+    }
+
+    function formatNumber(value) {
+      return Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function maskMiddle(value) {
+      if (!value || value.length <= 10) return value;
+      return `${value.slice(0, 6)}***${value.slice(-4)}`;
+    }
+
+    function getCurrentNetworkConfig() {
+      return networkConfigs[refs.topupNetworkSelect.value] || networkConfigs.Ethereum;
+    }
+
+    function recalc() {
+      const from = refs.fromAsset.value;
+      const to = refs.toAsset.value;
+      const rate = rates[to] || 1;
+      const fromAmount = Math.max(0, Number(refs.usdc.value || 0));
+      const toAmount = fromAmount * rate;
+      const currentNetwork = getCurrentNetworkConfig();
+      const maskedWallet = maskMiddle(currentNetwork.address);
+      const maskedBank = maskMiddle(bankAccountNo);
+      refs.cny.value = formatNumber(toAmount);
+      refs.confirmAmount.textContent = `${formatNumber(fromAmount)} ${from} → ${formatNumber(toAmount)} ${to}`;
+      refs.confirmRate.textContent = `1 ${from} = ${rate.toFixed(4)} ${to}`;
+      refs.confirmFrom.textContent = `${merchantAlias}（${maskedWallet}）`;
+      refs.confirmTo.textContent = `${merchantName}（${bankName} ${maskedBank}）`;
+      refs.successFrom.textContent = refs.confirmFrom.textContent;
+      refs.successTo.textContent = refs.confirmTo.textContent;
+      refs.topupAsset.textContent = from;
+      refs.topupReceiver.textContent = merchantAlias;
+      document.getElementById("obitaAddress").textContent = currentNetwork.address;
+      refs.qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(currentNetwork.address)}`;
+      refs.topupHint.textContent = `${currentNetwork.hint} 请勿充值其他网络或非 ${from} 资产。`;
+      document.getElementById("rate").textContent = `1 ${from} = ${rate.toFixed(4)} ${to}`;
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function tick() {
+      refs.timer.textContent = formatTimer(lockSeconds);
+      refs.confirmTimer.textContent = `剩余 ${formatTimer(lockSeconds)}`;
+      if (lockSeconds <= 0) {
+        refs.timer.innerHTML = '<span class="danger">已过期，请刷新报价</span>';
+        refs.confirmTimer.textContent = "锁价已过期";
+        timerHandle = null;
+        return;
+      }
+      lockSeconds -= 1;
+      timerHandle = setTimeout(tick, 1000);
+    }
+
+    function generateOrderId() {
+      const d = new Date();
+      const date = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+      const rnd = Math.floor(100000 + Math.random() * 900000);
+      return `CV-${date}-${rnd}`;
+    }
+
+    document.getElementById("btnTopup").addEventListener("click", () => showStep(1));
+    document.getElementById("btnBackFromTopup").addEventListener("click", () => showStep(0));
+    document.getElementById("btnTopupDone").addEventListener("click", () => showStep(0));
+
+    document.getElementById("btnToConfirm").addEventListener("click", () => {
+      recalc();
+      showStep(2);
+    });
+
+    document.getElementById("btnBackToConvert").addEventListener("click", () => showStep(0));
+
+    document.getElementById("btnSubmit").addEventListener("click", () => {
+      refs.orderId.textContent = generateOrderId();
+      showStep(3);
+    });
+
+    document.getElementById("btnRestart").addEventListener("click", () => {
+      if (timerHandle) clearTimeout(timerHandle);
+      lockSeconds = 299;
+      recalc();
+      tick();
+      showStep(0);
+    });
+
+    refs.usdc.addEventListener("input", recalc);
+    refs.fromAsset.addEventListener("change", recalc);
+    refs.toAsset.addEventListener("change", recalc);
+    refs.topupNetworkSelect.addEventListener("change", recalc);
+    document.getElementById("copyAddressBtn").addEventListener("click", async () => {
+      const currentNetwork = getCurrentNetworkConfig();
+      try {
+        await navigator.clipboard.writeText(currentNetwork.address);
+        refs.copyTip.textContent = "地址已复制";
+      } catch (e) {
+        refs.copyTip.textContent = "复制失败，请手动复制";
+      }
+      setTimeout(() => { refs.copyTip.textContent = "点击复制地址"; }, 1500);
+    });
+
+    recalc();
+    tick();
+  </script>
+</body>
+</html>
